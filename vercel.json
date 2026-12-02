@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.js" },
+    { "source": "/(server\\.js|package\\.json|render\\.yaml|README\\.md)", "destination": "/api/index.js" },
+    { "source": "/lib/(.*)", "destination": "/api/index.js" }
+  ]
+}
