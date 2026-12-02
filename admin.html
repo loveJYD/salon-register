@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 商创沙龙报名</title>
+<style>
+  :root{ --blue:#1a5fd0; --blue-dark:#13449a; --red:#d63031; --orange:#e67e22; --green:#27ae60; --gray:#8a94a6; --line:#e4e9f2; --text:#26303e; --muted:#6b7686; }
+  *{box-sizing:border-box;}
+  body{margin:0; font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif; background:#f5f7fb; color:var(--text); line-height:1.6;}
+  .top{background:linear-gradient(135deg,#1a5fd0,#2f7be6); color:#fff; padding:16px 18px; display:flex; align-items:center; justify-content:space-between;}
+  .top h1{font-size:18px; margin:0;}
+  .top .logout{background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.4); color:#fff; padding:6px 14px; border-radius:8px; cursor:pointer; font-size:13px;}
+  .wrap{max-width:1100px; margin:0 auto; padding:18px 14px 40px;}
+  .login{max-width:360px; margin:80px auto; background:#fff; border-radius:14px; box-shadow:0 6px 24px rgba(30,60,120,.1); padding:28px 24px; text-align:center;}
+  .login h2{font-size:18px; margin:0 0 6px;}
+  .login .sub{font-size:13px; color:var(--muted); margin-bottom:18px;}
+  .login input{width:100%; padding:11px 12px; font-size:15px; border:1px solid var(--line); border-radius:9px; outline:none; margin-bottom:14px;}
+  .login input:focus{border-color:var(--blue);}
+  .login .btn{width:100%; background:var(--blue); color:#fff; border:none; padding:12px; border-radius:9px; font-size:15px; font-weight:600; cursor:pointer;}
+  .login .err{color:var(--red); font-size:13px; margin-top:10px; display:none;}
+
+  .toolbar{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;}
+  .btn{display:inline-block; border:none; cursor:pointer; font-size:13px; font-weight:600; padding:9px 16px; border-radius:8px; font-family:inherit;}
+  .btn-primary{background:var(--blue); color:#fff;}
+  .btn-primary:hover{background:var(--blue-dark);}
+  .btn-ghost{background:#eef1f6; color:var(--text);}
+  .btn-ghost:hover{background:#e2e7ef;}
+  .btn-danger{background:#fdeaea; color:var(--red);}
+  .stat{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; font-size:13px;}
+  .chip{background:#fff; border:1px solid var(--line); border-radius:20px; padding:5px 13px;}
+  .chip b{color:var(--blue); font-size:15px;}
+  .card{background:#fff; border-radius:14px; box-shadow:0 4px 20px rgba(30,60,120,.07); padding:6px 0; overflow-x:auto;}
+  table{width:100%; border-collapse:collapse; font-size:13px; min-width:900px;}
+  th,td{border-bottom:1px solid var(--line); padding:9px 10px; text-align:left; vertical-align:top;}
+  th{background:#f7f9fc; color:#33435c; font-weight:600; white-space:nowrap; position:sticky; top:0;}
+  td.qcell{max-width:210px; word-break:break-word;}
+  .badge{display:inline-block; padding:2px 9px; border-radius:20px; font-size:12px; font-weight:600; white-space:nowrap;}
+  .badge.reject{background:#fdeaea; color:var(--red);}
+  .badge.priority{background:#e6f7ee; color:var(--green);}
+  .badge.downgrade{background:#fdf1e4; color:var(--orange);}
+  .badge.normal{background:#eef1f6; color:var(--gray);}
+  .reason{font-size:12px; color:var(--muted); margin-top:2px;}
+  .decision{font-size:12px; padding:5px 7px; border:1px solid var(--line); border-radius:6px; font-family:inherit; background:#fff;}
+  .shot-link{color:var(--blue); cursor:pointer; text-decoration:underline; background:none; border:none; font-size:13px; padding:0;}
+  .empty{padding:40px; text-align:center; color:var(--gray);}
+  .modal{position:fixed; inset:0; background:rgba(20,30,50,.6); display:none; align-items:center; justify-content:center; z-index:50; padding:16px;}
+  .modal.on{display:flex;}
+  .modal img{max-width:94vw; max-height:88vh; border-radius:10px; background:#fff; padding:6px;}
+  .modal .close{position:fixed; top:16px; right:22px; color:#fff; font-size:30px; cursor:pointer; background:none; border:none;}
+  .toast{position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:rgba(20,30,50,.92); color:#fff; padding:11px 18px; border-radius:22px; font-size:14px; z-index:99; display:none;}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>管理后台 · 商创沙龙报名</h1>
+  <button class="logout" id="logout" style="display:none;">退出登录</button>
+</div>
+
+<div class="wrap">
+  <!-- 登录 -->
+  <div class="login" id="loginBox">
+    <h2>管理员登录</h2>
+    <div class="sub">请输入管理员密码</div>
+    <input type="password" id="password" placeholder="管理员密码" autocomplete="current-password">
+    <button class="btn" id="loginBtn">登录</button>
+    <div class="err" id="loginErr">密码错误</div>
+  </div>
+
+  <!-- 面板 -->
+  <div id="panel" style="display:none;">
+    <div class="toolbar">
+      <button class="btn btn-primary" id="export">导出 CSV</button>
+      <button class="btn btn-ghost" id="refresh">刷新</button>
+      <button class="btn btn-ghost" id="openSurvey">打开问卷页</button>
+      <button class="btn btn-danger" id="clear">清空全部数据</button>
+    </div>
+    <div class="stat" id="stat"></div>
+    <div class="card"><div id="table"></div></div>
+  </div>
+</div>
+
+<div class="modal" id="modal"><button class="close" id="modalClose">&times;</button><img id="modalImg" alt="截图"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var token = sessionStorage.getItem("sc_admin_token") || "";
+
+  function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.style.display="block"; clearTimeout(t._h); t._h=setTimeout(function(){t.style.display="none";},2400); }
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = opts.headers || {};
+    if(token) opts.headers["Authorization"] = "Bearer " + token;
+    if(opts.body && typeof opts.body !== "string"){ opts.headers["Content-Type"]="application/json"; opts.body = JSON.stringify(opts.body); }
+    return fetch(path, opts);
+  }
+
+  function showPanel(){
+    document.getElementById("loginBox").style.display = "none";
+    document.getElementById("panel").style.display = "block";
+    document.getElementById("logout").style.display = "inline-block";
+    loadList();
+  }
+
+  function showLogin(){
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("panel").style.display = "none";
+    document.getElementById("logout").style.display = "none";
+  }
+
+  document.getElementById("loginBtn").addEventListener("click", login);
+  document.getElementById("password").addEventListener("keydown", function(e){ if(e.key==="Enter") login(); });
+  function login(){
+    var pw = document.getElementById("password").value;
+    fetch("/api/admin/login", { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({password:pw}) })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if(j.ok){ token = j.token; sessionStorage.setItem("sc_admin_token", token); document.getElementById("loginErr").style.display="none"; showPanel(); }
+        else { document.getElementById("loginErr").style.display="block"; }
+      })
+      .catch(function(){ toast("网络错误"); });
+  }
+
+  document.getElementById("logout").addEventListener("click", function(){
+    sessionStorage.removeItem("sc_admin_token"); token = ""; showLogin();
+  });
+
+  var LEVEL = { reject:"一票否决", priority:"优先录取", downgrade:"降优先级", normal:"正常" };
+
+  function loadList(){
+    api("/api/admin/list").then(function(r){
+      if(r.status === 401){ showLogin(); throw new Error("unauth"); }
+      return r.json();
+    }).then(function(j){
+      render(j.list);
+    }).catch(function(e){ if(e.message!=="unauth") toast("加载失败"); });
+  }
+
+  function render(list){
+    var stat = { reject:0, priority:0, downgrade:0, normal:0 };
+    list.forEach(function(s){ stat[s.screen.level]++; });
+    document.getElementById("stat").innerHTML =
+      '<div class="chip">共 <b>'+list.length+'</b> 份</div>'+
+      '<div class="chip">一票否决 <b>'+stat.reject+'</b></div>'+
+      '<div class="chip">优先录取 <b>'+stat.priority+'</b></div>'+
+      '<div class="chip">降优先级 <b>'+stat.downgrade+'</b></div>'+
+      '<div class="chip">正常 <b>'+stat.normal+'</b></div>';
+
+    if(!list.length){ document.getElementById("table").innerHTML = '<div class="empty">暂无报名数据</div>'; return; }
+
+    var html = '<table><thead><tr>'+
+      '<th>时间</th><th>姓名</th><th>学号</th><th>学院班级</th><th>电话</th>'+
+      '<th>1题</th><th>2题</th><th>提问1</th><th>提问2</th><th>截图</th>'+
+      '<th>自动判定</th><th>人工决定</th></tr></thead><tbody>';
+    list.forEach(function(s){
+      var d = s.decision || "";
+      html += '<tr>'+
+        '<td>'+esc(new Date(s.time).toLocaleString("zh-CN",{hour12:false}))+'</td>'+
+        '<td>'+esc(s.name)+'</td>'+
+        '<td>'+esc(s.sid)+'</td>'+
+        '<td>'+esc(s.cls)+'</td>'+
+        '<td>'+esc(s.phone)+'</td>'+
+        '<td>'+esc(s.q1)+'</td>'+
+        '<td>'+esc(s.q2)+'</td>'+
+        '<td class="qcell">'+esc(s.question1)+'</td>'+
+        '<td class="qcell">'+esc(s.question2)+'</td>'+
+        '<td>'+(s.hasShot ? '<button class="shot-link" data-id="'+esc(s.id)+'">查看</button>' : '—')+'</td>'+
+        '<td><span class="badge '+esc(s.screen.level)+'">'+LEVEL[s.screen.level]+'</span><div class="reason">'+esc(s.screen.reasons.join("；"))+'</div></td>'+
+        '<td><select class="decision" data-id="'+esc(s.id)+'">'+
+          '<option value="">待审核</option>'+
+          '<option value="pass"'+(d==="pass"?" selected":"")+'>通过</option>'+
+          '<option value="reject"'+(d==="reject"?" selected":"")+'>淘汰</option>'+
+        '</select></td></tr>';
+    });
+    html += '</tbody></table>';
+    document.getElementById("table").innerHTML = html;
+  }
+
+  document.getElementById("table").addEventListener("change", function(e){
+    if(e.target.classList.contains("decision")){
+      var id = e.target.getAttribute("data-id");
+      var val = e.target.value;
+      api("/api/admin/decision", { method:"POST", body:{ id:id, decision:val } })
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j.ok) toast("已保存"); else toast("保存失败"); })
+        .catch(function(){ toast("网络错误"); });
+    }
+  });
+
+  document.getElementById("table").addEventListener("click", function(e){
+    if(e.target.classList.contains("shot-link")){
+      var id = e.target.getAttribute("data-id");
+      api("/api/admin/screenshot?id="+encodeURIComponent(id))
+        .then(function(r){ if(!r.ok) throw new Error(); return r.blob(); })
+        .then(function(b){ var url = URL.createObjectURL(b); document.getElementById("modalImg").src = url; document.getElementById("modal").classList.add("on"); })
+        .catch(function(){ toast("截图加载失败"); });
+    }
+  });
+  document.getElementById("modalClose").addEventListener("click", function(){ document.getElementById("modal").classList.remove("on"); });
+  document.getElementById("modal").addEventListener("click", function(e){ if(e.target.id==="modal") this.classList.remove("on"); });
+
+  document.getElementById("export").addEventListener("click", function(){
+    api("/api/admin/export").then(function(r){
+      if(!r.ok) throw new Error();
+      return r.blob();
+    }).then(function(b){
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(b);
+      a.download = "商创沙龙报名数据.csv";
+      document.body.appendChild(a); a.click(); a.remove();
+    }).catch(function(){ toast("导出失败"); });
+  });
+
+  document.getElementById("refresh").addEventListener("click", loadList);
+  document.getElementById("openSurvey").addEventListener("click", function(){ window.open("/", "_blank"); });
+  document.getElementById("clear").addEventListener("click", function(){
+    if(confirm("确定清空全部报名数据？此操作不可恢复，建议先导出 CSV。")){
+      api("/api/admin/clear", { method:"POST" })
+        .then(function(r){ return r.json(); })
+        .then(function(j){ if(j.ok){ toast("已清空"); loadList(); } else toast("清空失败"); })
+        .catch(function(){ toast("网络错误"); });
+    }
+  });
+
+  if(token){ api("/api/admin/list").then(function(r){ if(r.status===401){ showLogin(); } else { showPanel(); } }).catch(function(){ showLogin(); }); }
+  else showLogin();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>商创沙龙报名问卷 · 浙工商创协</title>
+<style>
+  :root{
+    --blue:#1a5fd0; --blue-dark:#13449a; --blue-bg:#eef4fd;
+    --red:#d63031; --orange:#e67e22; --green:#27ae60; --gray:#8a94a6;
+    --line:#e4e9f2; --text:#26303e; --muted:#6b7686;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0; font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+    background:#f5f7fb; color:var(--text); line-height:1.65;
+  }
+  .topbar{background:linear-gradient(135deg,#1a5fd0 0%,#2f7be6 100%); color:#fff; padding:20px 16px 26px; text-align:center;}
+  .topbar .brand{font-size:13px; letter-spacing:2px; opacity:.9;}
+  .topbar h1{font-size:22px; margin:6px 0 0; font-weight:700;}
+  .wrap{max-width:680px; margin:0 auto; padding:0 14px 40px;}
+  .card{background:#fff; border-radius:14px; box-shadow:0 4px 20px rgba(30,60,120,.07); padding:20px 18px; margin-top:-14px; position:relative;}
+  .progress{display:flex; justify-content:space-between; margin:0 0 20px; position:relative;}
+  .progress::before{content:""; position:absolute; top:13px; left:8%; right:8%; height:2px; background:var(--line);}
+  .progress .bar{position:absolute; top:13px; left:8%; height:2px; background:var(--blue); transition:width .3s; width:0;}
+  .pstep{position:relative; z-index:1; text-align:center; width:60px;}
+  .pstep .dot{width:28px; height:28px; border-radius:50%; background:#fff; border:2px solid var(--line); color:var(--gray); font-size:13px; font-weight:700; display:flex; align-items:center; justify-content:center; margin:0 auto 6px; transition:.2s;}
+  .pstep.active .dot{background:var(--blue); border-color:var(--blue); color:#fff;}
+  .pstep.done .dot{background:var(--green); border-color:var(--green); color:#fff;}
+  .pstep span{font-size:12px; color:var(--gray);}
+  .pstep.active span{color:var(--blue); font-weight:600;}
+
+  .step{display:none;} .step.on{display:block;}
+  h2.sec{font-size:17px; margin:0 0 14px; color:var(--text); border-left:4px solid var(--blue); padding-left:10px;}
+  .notice{background:var(--blue-bg); border-radius:10px; padding:12px 14px; font-size:14px; color:#33435c;}
+  .notice ul{margin:8px 0 0; padding-left:18px;}
+  .notice li{margin:6px 0;}
+  .warn{color:var(--red); font-weight:600;}
+  .hint{color:var(--muted); font-size:12px; margin-top:4px;}
+
+  label.field{display:block; margin-bottom:16px;}
+  .flabel{display:block; font-size:14px; font-weight:600; margin-bottom:6px;}
+  .req{color:var(--red); margin-left:2px;}
+  input[type=text], input[type=tel], textarea{width:100%; padding:11px 12px; font-size:15px; border:1px solid var(--line); border-radius:9px; outline:none; transition:.15s; font-family:inherit; color:var(--text); background:#fff;}
+  input:focus, textarea:focus{border-color:var(--blue); box-shadow:0 0 0 3px rgba(26,95,208,.12);}
+  textarea{resize:vertical; min-height:88px;}
+  .counter{text-align:right; font-size:12px; color:var(--gray); margin-top:4px;}
+  .counter.over{color:var(--red); font-weight:700;}
+  .err{color:var(--red); font-size:12px; margin-top:4px; display:none;}
+  .field.bad .err{display:block;}
+  .field.bad input,.field.bad textarea{border-color:var(--red);}
+
+  .opt{display:block; border:1.5px solid var(--line); border-radius:10px; padding:11px 12px; margin-bottom:10px; cursor:pointer; font-size:14px; transition:.15s; position:relative;}
+  .opt:hover{border-color:var(--blue);}
+  .opt input{position:absolute; opacity:0; pointer-events:none;}
+  .opt .tag{display:inline-block; width:22px; height:22px; line-height:20px; text-align:center; border:1.5px solid var(--gray); border-radius:50%; margin-right:8px; font-size:12px; font-weight:700; color:var(--gray);}
+  .opt.sel{border-color:var(--blue); background:var(--blue-bg);}
+  .opt.sel .tag{background:var(--blue); border-color:var(--blue); color:#fff;}
+
+  .agree{display:flex; gap:10px; align-items:flex-start; margin:16px 0; cursor:pointer;}
+  .agree input{margin-top:3px; width:17px; height:17px; flex:none;}
+  .agree span{font-size:14px;}
+
+  .upload-box{border:2px dashed var(--line); border-radius:10px; padding:18px; text-align:center; cursor:pointer; transition:.15s;}
+  .upload-box:hover{border-color:var(--blue);}
+  .upload-box .ic{font-size:30px;}
+  .upload-box .tip{font-size:13px; color:var(--muted); margin-top:4px;}
+  .upload-box.has{border-style:solid; border-color:var(--green); background:#f3fbf5;}
+  .preview{margin-top:10px; text-align:center;}
+  .preview img{max-width:100%; max-height:180px; border-radius:8px; border:1px solid var(--line);}
+  .file-actions{margin-top:8px; text-align:center;}
+  .file-actions button{font-size:12px;}
+
+  .btn{display:inline-block; border:none; cursor:pointer; font-size:15px; font-weight:600; padding:12px 22px; border-radius:9px; transition:.15s; font-family:inherit;}
+  .btn-primary{background:var(--blue); color:#fff; width:100%;}
+  .btn-primary:hover{background:var(--blue-dark);}
+  .btn-primary:disabled{background:#a9c2ea; cursor:not-allowed;}
+  .btn-ghost{background:#eef1f6; color:var(--text);}
+  .btn-ghost:hover{background:#e2e7ef;}
+  .row{display:flex; gap:10px; margin-top:18px;}
+  .row .btn{flex:1;}
+
+  .done{text-align:center; padding:20px 6px;}
+  .done .big{font-size:46px;}
+  .done h2{font-size:19px; margin:10px 0; color:var(--green);}
+  .done .msg{font-size:15px; color:var(--text);}
+  .done .warn{margin-top:12px; font-size:14px;}
+
+  .footer{text-align:center; margin-top:20px; font-size:12px; color:var(--gray);}
+  .toast{position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:rgba(20,30,50,.92); color:#fff; padding:11px 18px; border-radius:22px; font-size:14px; z-index:99; display:none; max-width:88%; text-align:center;}
+  @media(max-width:520px){ .topbar h1{font-size:20px;} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">浙工商创协 · 商创沙龙</div>
+  <h1>商创沙龙报名问卷</h1>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="progress">
+      <div class="bar" id="bar"></div>
+      <div class="pstep active" data-step="0"><div class="dot">1</div><span>报名须知</span></div>
+      <div class="pstep" data-step="1"><div class="dot">2</div><span>基础信息</span></div>
+      <div class="pstep" data-step="2"><div class="dot">3</div><span>问卷题目</span></div>
+    </div>
+
+    <!-- 第 1 步：报名须知 -->
+    <section class="step on" id="step-0">
+      <h2 class="sec">报名须知</h2>
+      <div class="notice">
+        本次沙龙<strong>限额 150 人（报满即止）</strong>，活动提供<strong>创新学分</strong>，但学分仅给到<strong>全程到场参与</strong>的同学。
+        <div class="warn" style="margin-top:8px;" id="slotInfo">⏳ 剩余名额：<span id="slotLeft">…</span> / <span id="slotMax">150</span></div>
+        <div class="warn" style="margin-top:8px;">⚠️ 重要履约规则（提交问卷即代表同意）</div>
+        <ul>
+          <li>因本场沙龙主题要求，参与者必须<strong>自带电脑</strong>。</li>
+          <li>成功入围报名后<strong>无故缺席</strong>，计入黑名单；累计缺席 <strong>3 次</strong>，永久取消所有商创沙龙报名资格。</li>
+          <li>若临时无法到场，请至少在<strong>活动前 24 小时内</strong>联系行政部负责人请假，请假不计入缺席。（扫码进入社群联系负责人）</li>
+          <li>请认真填写给嘉宾的提问，优质问题将被选中，在沙龙现场由嘉宾解答。</li>
+        </ul>
+      </div>
+      <label class="agree">
+        <input type="checkbox" id="agree">
+        <span>我已阅读并同意上述报名须知与履约规则<b class="req">*</b></span>
+      </label>
+      <div class="row"><button class="btn btn-primary" id="to-basic">开始填写 →</button></div>
+    </section>
+
+    <!-- 第 2 步：基础信息 -->
+    <section class="step" id="step-1">
+      <h2 class="sec">基础信息</h2>
+      <label class="field" id="f-name">
+        <span class="flabel">姓名<span class="req">*</span></span>
+        <input type="text" id="name" placeholder="请输入真实姓名" autocomplete="name">
+        <div class="err">请填写姓名</div>
+      </label>
+      <label class="field" id="f-sid">
+        <span class="flabel">学号<span class="req">*</span></span>
+        <input type="text" id="sid" placeholder="请输入学号" autocomplete="off">
+        <div class="err">请填写学号</div>
+      </label>
+      <label class="field" id="f-cls">
+        <span class="flabel">学院班级<span class="req">*</span></span>
+        <input type="text" id="cls" placeholder="如：工商管理学院 · 市场营销 2201" autocomplete="off">
+        <div class="err">请填写学院班级</div>
+      </label>
+      <label class="field" id="f-phone">
+        <span class="flabel">联系电话（务必核对正确）<span class="req">*</span></span>
+        <input type="tel" id="phone" placeholder="请输入 11 位手机号" autocomplete="tel" maxlength="11">
+        <div class="err" id="phone-err">请填写 11 位手机号</div>
+        <div class="hint">（用于入围通知、学分登记、黑名单台账登记）</div>
+      </label>
+      <div class="row">
+        <button class="btn btn-ghost" id="back-notice">上一步</button>
+        <button class="btn btn-primary" id="to-questions">下一步 →</button>
+      </div>
+    </section>
+
+    <!-- 第 3 步：问卷题目 -->
+    <section class="step" id="step-2">
+      <h2 class="sec">问卷题目</h2>
+
+      <div class="field" id="f-q1">
+        <span class="flabel">1. 你报名本次商创沙龙最主要的动机？<span class="req">*</span></span>
+        <label class="opt"><input type="radio" name="q1" value="A"><span class="tag">A</span>希望和创业嘉宾交流、学习创业经验，主动思考项目问题</label>
+        <label class="opt"><input type="radio" name="q1" value="B"><span class="tag">B</span>想了解创业相关信息，拓展认知和人脉</label>
+        <label class="opt"><input type="radio" name="q1" value="C"><span class="tag">C</span>单纯为了创新学分，内容好坏无所谓</label>
+        <label class="opt"><input type="radio" name="q1" value="D"><span class="tag">D</span>陪同学朋友一起来看看热闹</label>
+        <div class="err">请选择一项</div>
+      </div>
+
+      <div class="field" id="f-q2" style="margin-top:20px;">
+        <span class="flabel">2. 你对创业相关内容的投入状态更接近？<span class="req">*</span></span>
+        <label class="opt"><input type="radio" name="q2" value="A"><span class="tag">A</span>有创业想法 / 在校项目，持续关注创业赛道</label>
+        <label class="opt"><input type="radio" name="q2" value="B"><span class="tag">B</span>暂时没有项目，但长期愿意主动了解创业知识</label>
+        <label class="opt"><input type="radio" name="q2" value="C"><span class="tag">C</span>只偶尔刷到相关内容，很少主动关注</label>
+        <label class="opt"><input type="radio" name="q2" value="D"><span class="tag">D</span>完全不感兴趣，只是刚好有名额</label>
+        <div class="err">请选择一项</div>
+      </div>
+
+      <div class="field" id="f-t1" style="margin-top:22px;">
+        <span class="flabel">3. 请写下你想向本期沙龙嘉宾提出的第 1 个问题<span class="req">*</span></span>
+        <textarea id="t1" maxlength="50" placeholder="创业相关，尽量具体，不超过 50 字"></textarea>
+        <div class="counter"><span id="c1">0</span>/50</div>
+        <div class="hint">提示：泛泛问题很难被选中，优先提问实操、经验、避坑类问题</div>
+        <div class="err">请填写第 1 个问题</div>
+      </div>
+
+      <div class="field" id="f-t2" style="margin-top:20px;">
+        <span class="flabel">4. 请写下你想向本期沙龙嘉宾提出的第 2 个问题<span class="req">*</span></span>
+        <textarea id="t2" maxlength="50" placeholder="创业相关，尽量具体，不超过 50 字"></textarea>
+        <div class="counter"><span id="c2">0</span>/50</div>
+        <div class="hint">提示：两个问题不要重复</div>
+        <div class="err">请填写第 2 个问题</div>
+      </div>
+
+      <div class="field" id="f-shot" style="margin-top:20px;">
+        <span class="flabel">5. 朋友圈转发截图<span class="req">*</span></span>
+        <div class="upload-box" id="upbox">
+          <div class="ic">📷</div>
+          <div class="tip">点击上传朋友圈转发本公众号推文的截图<br>（至少获赞 5 个）</div>
+        </div>
+        <input type="file" id="file" accept="image/*" style="display:none;">
+        <div class="preview" id="preview" style="display:none;">
+          <img id="previewImg" alt="截图预览">
+          <div class="file-actions"><button class="btn btn-ghost" id="reup" type="button">重新选择</button></div>
+        </div>
+        <div class="err">请上传朋友圈转发截图</div>
+      </div>
+
+      <div class="row">
+        <button class="btn btn-ghost" id="back-basic">上一步</button>
+        <button class="btn btn-primary" id="submit">提交问卷</button>
+      </div>
+    </section>
+
+    <!-- 第 4 步：提交成功 -->
+    <section class="step" id="step-3">
+      <div class="done">
+        <div class="big">✅</div>
+        <h2>问卷提交成功！</h2>
+        <div class="msg">入围现场名额近期会有短信通知，请及时关注。</div>
+        <div class="warn">⚠️ 再次提醒：入围后无故缺席将记入缺席记录！</div>
+        <div class="row" style="margin-top:22px;">
+          <button class="btn btn-ghost" id="again">再填一份</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="footer">浙工商创协 · 商创沙龙报名</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var cur = 0;
+  var imgData = "";
+  var steps = ["step-0","step-1","step-2","step-3"];
+
+  function toast(msg){
+    var t = document.getElementById("toast");
+    t.textContent = msg; t.style.display = "block";
+    clearTimeout(t._h);
+    t._h = setTimeout(function(){ t.style.display = "none"; }, 2600);
+  }
+
+  function show(n){
+    cur = n;
+    steps.forEach(function(id,i){ document.getElementById(id).classList.toggle("on", i===n); });
+    document.querySelectorAll(".pstep").forEach(function(p,i){
+      p.classList.remove("active","done");
+      if(i<n) p.classList.add("done");
+      if(i===n && n<3) p.classList.add("active");
+    });
+    var bar = document.getElementById("bar");
+    if(n===0) bar.style.width="0%";
+    else if(n===1) bar.style.width="50%";
+    else bar.style.width="100%";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function bad(el, isBad){ el.classList.toggle("bad", isBad); return !isBad; }
+
+  function validBasic(){
+    var ok = true;
+    ok = bad(document.getElementById("f-name"), !document.getElementById("name").value.trim()) && ok;
+    ok = bad(document.getElementById("f-sid"), !document.getElementById("sid").value.trim()) && ok;
+    ok = bad(document.getElementById("f-cls"), !document.getElementById("cls").value.trim()) && ok;
+    var ph = document.getElementById("phone").value.trim();
+    var phOk = /^1[3-9]\d{9}$/.test(ph);
+    bad(document.getElementById("f-phone"), !phOk);
+    document.getElementById("phone-err").textContent = ph ? "手机号格式不正确，请填写 11 位手机号" : "请填写 11 位手机号";
+    return phOk && ok;
+  }
+
+  function validQuestions(){
+    var ok = true;
+    ok = bad(document.getElementById("f-q1"), !document.querySelector("input[name=q1]:checked")) && ok;
+    ok = bad(document.getElementById("f-q2"), !document.querySelector("input[name=q2]:checked")) && ok;
+    ok = bad(document.getElementById("f-t1"), !document.getElementById("t1").value.trim()) && ok;
+    ok = bad(document.getElementById("f-t2"), !document.getElementById("t2").value.trim()) && ok;
+    ok = bad(document.getElementById("f-shot"), !imgData) && ok;
+    return ok;
+  }
+
+  function handleFile(file){
+    if(!file) return;
+    if(!/^image\//.test(file.type)){ toast("请上传图片文件"); return; }
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(1, 1200 / img.width);
+        var w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+        var cv = document.createElement("canvas");
+        cv.width=w; cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        var data = cv.toDataURL("image/jpeg", 0.72);
+        if(data.length > 2.5*1024*1024){
+          var s2 = Math.min(1, 800/img.width);
+          var cv2 = document.createElement("canvas");
+          cv2.width=Math.round(img.width*s2); cv2.height=Math.round(img.height*s2);
+          cv2.getContext("2d").drawImage(img,0,0,cv2.width,cv2.height);
+          data = cv2.toDataURL("image/jpeg", 0.5);
+        }
+        imgData = data;
+        document.getElementById("previewImg").src = data;
+        document.getElementById("preview").style.display="block";
+        document.getElementById("upbox").classList.add("has");
+        document.getElementById("upbox").querySelector(".ic").textContent="✅";
+        document.getElementById("upbox").querySelector(".tip").innerHTML="已上传截图（点击可重新选择）";
+        document.getElementById("f-shot").classList.remove("bad");
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function submit(){
+    var btn = document.getElementById("submit");
+    btn.disabled = true; btn.textContent = "提交中…";
+    var payload = {
+      name: document.getElementById("name").value.trim(),
+      sid: document.getElementById("sid").value.trim(),
+      cls: document.getElementById("cls").value.trim(),
+      phone: document.getElementById("phone").value.trim(),
+      q1: document.querySelector("input[name=q1]:checked").value,
+      q2: document.querySelector("input[name=q2]:checked").value,
+      question1: document.getElementById("t1").value.trim(),
+      question2: document.getElementById("t2").value.trim(),
+      screenshot: imgData
+    };
+    fetch("/api/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(r){ return r.json().then(function(j){ return {ok:r.ok, j:j}; }); })
+      .then(function(res){
+        if(res.ok && res.j.ok){ show(3); }
+        else if(res.j && res.j.errors){ toast(res.j.errors[0] || "提交失败，请检查填写"); }
+        else { toast(res.j.error || "提交失败，请稍后重试"); }
+      })
+      .catch(function(){ toast("网络错误，提交失败，请重试"); })
+      .finally(function(){ btn.disabled = false; btn.textContent = "提交问卷"; });
+  }
+
+  document.getElementById("to-basic").addEventListener("click", function(){
+    if(!document.getElementById("agree").checked){ toast("请先勾选同意报名须知与履约规则"); return; }
+    show(1);
+  });
+  document.getElementById("back-notice").addEventListener("click", function(){ show(0); });
+  document.getElementById("to-questions").addEventListener("click", function(){ if(validBasic()) show(2); });
+  document.getElementById("back-basic").addEventListener("click", function(){ show(1); });
+  document.getElementById("submit").addEventListener("click", function(){ if(validQuestions()) submit(); });
+
+  document.querySelectorAll(".opt").forEach(function(opt){
+    opt.addEventListener("click", function(){
+      var radio = opt.querySelector("input");
+      radio.checked = true;
+      document.getElementsByName(radio.name).forEach(function(r){
+        r.closest(".opt").classList.toggle("sel", r.checked);
+      });
+      opt.closest(".field").classList.remove("bad");
+    });
+  });
+
+  function bindCounter(id, cid){
+    var el = document.getElementById(id);
+    el.addEventListener("input", function(){
+      document.getElementById(cid).textContent = el.value.length;
+      document.getElementById(cid).parentNode.classList.toggle("over", el.value.length>=50);
+      document.getElementById("f-"+id).classList.remove("bad");
+    });
+  }
+  bindCounter("t1","c1"); bindCounter("t2","c2");
+
+  document.getElementById("upbox").addEventListener("click", function(){ document.getElementById("file").click(); });
+  document.getElementById("reup").addEventListener("click", function(e){ e.stopPropagation(); document.getElementById("file").click(); });
+  document.getElementById("file").addEventListener("change", function(e){
+    if(e.target.files && e.target.files[0]) handleFile(e.target.files[0]);
+    e.target.value = "";
+  });
+
+  ["name","sid","cls","phone"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){ document.getElementById("f-"+id).classList.remove("bad"); });
+  });
+
+  document.getElementById("again").addEventListener("click", function(){ location.reload(); });
+
+  // 名额状态
+  fetch("/api/status").then(function(r){ return r.json(); }).then(function(j){
+    if(j && j.ok){
+      document.getElementById("slotMax").textContent = j.max;
+      var left = Math.max(0, j.max - j.count);
+      document.getElementById("slotLeft").textContent = left;
+      if(j.full){
+        document.getElementById("slotInfo").textContent = "⚠️ 报名人数已满，感谢关注！";
+        document.getElementById("to-basic").disabled = true;
+        document.getElementById("submit").disabled = true;
+      }
+    }
+  }).catch(function(){});
+
+  show(0);
+})();
+</script>
+</body>
+</html>
